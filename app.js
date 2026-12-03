@@ -168,56 +168,15 @@
     visibleAtTop.forEach((node) => node.classList.add('has-entered'));
   }
 
-  // The monitor combines overview and products; store and help remain separate.
-  function setupViews() {
-    const sections = [...document.querySelectorAll('.checker-section, .products-section, .shop-section, .faq-section')];
-    const links = [...document.querySelectorAll('.site-nav a, .top-nav a')];
-    const ids = new Set(sections.map((section) => section.id));
-    const info = $('.dashboard-aside');
-    const show = (id, scroll = true) => {
-      id = ids.has(id) ? id : 'overview';
-      const monitor = id === 'overview' || id === 'products';
-      sections.forEach((section) => { section.hidden = monitor ? !['overview', 'products'].includes(section.id) : section.id !== id; });
-      info.hidden = !monitor;
-      $('.monitor-side').hidden = !monitor;
-      links.forEach((link) => {
-        if (link.getAttribute('href') === `#${id}`) link.setAttribute('aria-current', 'page');
-        else link.removeAttribute('aria-current');
-      });
-      if (scroll) requestAnimationFrame(() => {
-        if (id === 'products') document.getElementById('products').scrollIntoView({behavior:'instant', block:'start'});
-        else window.scrollTo({top:0, behavior:'instant'});
-      });
-      window.dispatchEvent(new Event('viewchange'));
-    };
-    links.forEach((link) => link.addEventListener('click', (event) => {
-      const id = link.getAttribute('href').slice(1);
-      if (!ids.has(id)) return;
-      event.preventDefault();
-      if (location.hash !== `#${id}`) history.pushState(null, '', `#${id}`);
-      show(id);
-    }));
-    const sync = () => show(location.hash.slice(1));
-    window.addEventListener('popstate', sync);
-    window.addEventListener('hashchange', sync);
-    show(location.hash.slice(1), location.hash === '#products');
-  }
-
-  // Keep entered widgets visible throughout the currently displayed view.
+  // All sections remain on one page; revealed content never fades while active.
   function setupActiveSection() {
-    const sections = [...document.querySelectorAll('.checker-section, .products-section, .shop-section, .faq-section, .monitor-side, .dashboard-aside')];
+    const sections = [...document.querySelectorAll('.checker-section, .products-section, .shop-section, .faq-section')];
+    sections.forEach((section) => section.classList.add('is-active-section'));
     let frame = 0;
-    const update = () => {
-      frame = 0;
-      sections.forEach((section) => {
-        section.classList.toggle('is-active-section', !section.hidden);
-        if (!section.hidden) keepVisibleAtTop(section);
-      });
-    };
+    const update = () => { frame = 0; sections.forEach(keepVisibleAtTop); };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule, { passive: true });
-    window.addEventListener('viewchange', schedule);
     update();
   }
 
@@ -470,11 +429,18 @@
     const detectionKnown = live.filter((x) => typeof x.item.detected === 'boolean').length;
 
     $('#headline').textContent = live.length ? `${up} of ${live.length} updated` : (state.checking ? 'Checking…' : 'No data yet');
-    $('#heroTotal').textContent = live.length || '—';
-    $('#heroUp').textContent = live.length ? up : '—';
     const percent = live.length ? Math.round(up * 100 / live.length) : 0;
     $('#statusMeter').style.setProperty('--progress', `${percent}%`);
     $('#statusMeterText').textContent = live.length ? `${percent}%` : '—';
+    const array = $('#signalArray');
+    array.replaceChildren();
+    for (const entry of live) {
+      const bar = el('span', `signal-bar ${entry.item.updated ? 'is-up' : 'is-down'}`);
+      bar.title = `${entry.product.name}: ${entry.item.updated ? 'Updated' : 'Not updated'}`;
+      array.appendChild(bar);
+    }
+    if (!live.length) for (let i = 0; i < 8; i++) array.appendChild(el('span', 'signal-bar'));
+
     $('#heroReported').textContent = `${live.length || '—'} REPORTED`;
     const feedState = state.demo ? 'SAMPLE DATA' : (state.error ? 'FEED OFFLINE' : (state.checkedAt ? 'FEED LIVE' : 'CHECKING'));
     $('#heroFeedText').textContent = feedState;
@@ -488,23 +454,6 @@
       stats[i].querySelector('.stat-track i').style.width = total ? `${Math.round(n / total * 100)}%` : '0%';
       stats[i].querySelector('.stat-foot').textContent = total ? `${n} of ${total} ${i === 3 ? 'comparable builds' : 'reported'}` : 'No comparable data';
     });
-    $('#timelineBuild').textContent = state.roblox.version || (state.roblox.upload ? state.roblox.upload.replace(/^version-/, '') : 'Not available');
-    $('#timelineCompat').textContent = comparable.length ? `${behind} behind of ${comparable.length} compared` : 'No comparable builds';
-    $('#timelineFeed').textContent = state.demo ? 'Sample data' : state.error ? 'Feed offline' : state.checkedAt ? 'Feed connected' : 'Checking…';
-    $('#snapshotFeed').lastChild.textContent = state.demo ? ' SAMPLE' : state.error ? ' OFFLINE' : state.checkedAt ? ' WEAO' : ' CHECKING';
-    $('#snapshotFeed').classList.toggle('is-offline', !!state.error && !state.demo);
-    const snapshot = $('#feedSnapshot');
-    snapshot.replaceChildren();
-    if (!live.length) snapshot.appendChild(el('p', 'snapshot-empty', state.error ? 'Feed unavailable.' : 'Waiting for the feed…'));
-    for (const { product, item } of live.slice(0, 5)) {
-      const entry = el('div', 'snapshot-row');
-      const indicator = el('span', `snapshot-icon ${item.updated ? 'is-up' : 'is-down'}`, item.updated ? '✓' : '!');
-      const description = el('div', 'snapshot-copy');
-      description.append(el('b', '', product.name), el('small', '', item.version ? `Version ${item.version}` : 'Version not reported'));
-      const status = el('span', 'snapshot-state', item.updated ? 'Updated' : 'Not updated');
-      entry.append(indicator, description, status);
-      snapshot.appendChild(entry);
-    }
 
     paintMeta();
 
@@ -687,7 +636,9 @@
     const versionCell = el('div', 'table-version', item && item.live ? (item.version || '—') : (product.key === 'codex' ? 'Unverified' : '—'));
     const buildCell = el('div', 'table-build', item && item.live && item.rbx ? item.rbx.replace(/^version-/, '').slice(0, 10) : '—');
     if (item && item.live && item.rbx) buildCell.title = item.rbx;
-    li.append(tile, mid, versionCell, buildCell, stateCell);
+    const number = el('span', 'row-number', String(PRODUCTS.indexOf(product) + 1).padStart(2, '0'));
+    number.setAttribute('aria-hidden', 'true');
+    li.append(number, tile, mid, versionCell, buildCell, stateCell);
     return li;
   }
 
@@ -761,19 +712,6 @@
       });
       accents.appendChild(b);
     }
-
-    const quickAccents = $('#quickAccents');
-    for (const accent of ACCENTS) {
-      const button = el('button', 'quick-accent');
-      button.type = 'button'; button.dataset.quickAccent = accent;
-      button.style.background = accent; button.setAttribute('aria-label', `Accent ${accent}`);
-      button.addEventListener('click', () => document.querySelector(`#accents [data-accent="${accent}"]`).click());
-      quickAccents.appendChild(button);
-    }
-    for (const button of document.querySelectorAll('[data-quick-density]')) {
-      button.addEventListener('click', () => document.querySelector(`#densitySeg [data-density="${button.dataset.quickDensity}"]`).click());
-    }
-    $('#quickCustomize').addEventListener('click', openSheet);
 
     const intervals = $('#intervalSeg');
     intervals.textContent = '';
@@ -867,14 +805,6 @@
     for (const b of document.querySelectorAll('#accents button')) {
       b.classList.toggle('is-on', b.dataset.accent === settings.accent);
       b.setAttribute('aria-pressed', String(b.dataset.accent === settings.accent));
-    }
-    for (const b of document.querySelectorAll('[data-quick-accent]')) {
-      const on = b.dataset.quickAccent === settings.accent;
-      b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on));
-    }
-    for (const b of document.querySelectorAll('[data-quick-density]')) {
-      const on = b.dataset.quickDensity === settings.density;
-      b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on));
     }
     for (const b of document.querySelectorAll('#themeSeg button')) {
       b.classList.toggle('is-on', b.dataset.theme === settings.theme);
@@ -1073,7 +1003,7 @@
       for (const o of document.querySelectorAll('.chip')) {
         const on = o === b;
         o.classList.toggle('is-on', on);
-        o.setAttribute('aria-selected', String(on));
+        o.setAttribute('aria-pressed', String(on));
       }
       render();
     });
@@ -1083,15 +1013,13 @@
     input.addEventListener('input', () => {
       state.search = input.value.trim().toLowerCase();
       for (const other of document.querySelectorAll('.product-search')) if (other !== input) other.value = input.value;
-      if ($('#products').hidden) document.querySelector('.site-nav a[href="#products"]').click();
-      render();
+        render();
     });
   }
 
   // ------------------------------------------------------------------- start
   applySettings();
   buildSettings();
-  setupViews();
   setupReveals();
   setupActiveSection();
   render();

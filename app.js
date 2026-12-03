@@ -130,7 +130,7 @@
       createViewportObservers();
       document.querySelectorAll('[data-reveal-key]').forEach((node) => {
         const key = node.dataset.revealKey;
-        if (key === 'header' || key === 'intro' || key === 'roblox-build') return;
+        if (key === 'header' || key === 'intro') return;
         (key.startsWith('row:') || key.startsWith('faq:') ? rowRevealObserver : revealObserver).observe(node);
       });
     }, { passive: true });
@@ -148,7 +148,6 @@
       observeReveal(stat, `stat:${i}`, 180 + i * 60));
     document.querySelectorAll('.chip').forEach((chip, i) =>
       observeReveal(chip, `filter:${i}`, 90 + i * 60));
-    observeReveal($('#rbx'), 'roblox-build', 160, headerRevealObserver);
     document.querySelectorAll('.info-panel').forEach((panel, i) => observeReveal(panel, `info:${i}`, i * 80));
     document.querySelectorAll('.shop-card').forEach((card, i) =>
       observeReveal(card, `shop:${card.dataset.shop}`, i * 80));
@@ -456,23 +455,6 @@
     });
 
     paintMeta();
-
-    // Roblox strip
-    const strip = $('#rbx');
-    if (state.roblox.upload) {
-      strip.hidden = false;
-      $('#rbxVersion').textContent = state.roblox.version || state.roblox.upload.replace('version-', '');
-      const cur = $('#rbxCurrent');
-      cur.textContent = !comparable.length ? 'No comparable builds' : behind === 0
-        ? `${comparable.length} of ${comparable.length} current`
-        : `${behind} behind the live build`;
-      cur.classList.toggle('is-behind', behind > 0);
-      const dot = $('#rbxDot');
-      dot.classList.toggle('is-behind', behind > 0);
-      dot.classList.toggle('is-new', state.newBuild);
-    } else {
-      strip.hidden = true;
-    }
 
     // pill + buttons
     const livePill = $('#livePill');

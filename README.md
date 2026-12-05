@@ -4,7 +4,7 @@ A static RoCheats status monitor with live WEAO status and Roblox client updates
 
 - `index.html` — page markup
 - `workspace.css` — responsive appearance and animations
-- `app.js` — status polling, filters, settings and music control
+- `app.js` — status polling, filters, monitoring preferences and music control
 - `assets/` — logos and background audio
 - `_headers` — optional headers for compatible hosts
 

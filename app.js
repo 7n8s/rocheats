@@ -19,27 +19,6 @@
     { key: 'axis', name: 'AXIS', hue: 210 },
   ];
 
-  // Two independent colours are rendered in both the preview and backdrop.
-  const SCENES = [
-    { id: 'aurora', label: 'Aurora', a: '#245f64', b: '#202b60' },
-    { id: 'midnight', label: 'Midnight', a: '#202e67', b: '#241b50' },
-    { id: 'ember', label: 'Ember', a: '#803b27', b: '#451c29' },
-    { id: 'forest', label: 'Forest', a: '#246143', b: '#1b3834' },
-    { id: 'carbon', label: 'Carbon', a: '#414f4b', b: '#1b2527' },
-    { id: 'ocean', label: 'Ocean', a: '#1b627a', b: '#1d315f' },
-    { id: 'ice', label: 'Ice', a: '#47808c', b: '#2a4962' },
-    { id: 'orchid', label: 'Orchid', a: '#663e78', b: '#342455' },
-    { id: 'rose', label: 'Rose', a: '#833b5b', b: '#49283d' },
-    { id: 'sunset', label: 'Sunset', a: '#9b5029', b: '#652c4c' },
-    { id: 'lagoon', label: 'Lagoon', a: '#137c77', b: '#174b5a' },
-    { id: 'moss', label: 'Moss', a: '#596c32', b: '#234632' },
-    { id: 'violet', label: 'Violet', a: '#4d3d87', b: '#38295e' },
-    { id: 'copper', label: 'Copper', a: '#775039', b: '#422d2b' },
-    { id: 'slate', label: 'Slate', a: '#385d69', b: '#2a354f' },
-    { id: 'noir', label: 'Noir', a: '#303c37', b: '#151e1d' },
-  ];
-
-  const ACCENTS = ['#7deeff', '#5b9dff', '#8a6bff', '#6fe7c4', '#f5c46c', '#ff8fa3'];
   const INTERVALS = [1, 2, 5, 10, 15, 30];
   const ROBLOX_TICK = 20000;   // Roblox ships builds without warning
 
@@ -58,19 +37,15 @@
     newBuild: false,
   };
 
+  // Keep monitoring preferences; old appearance settings no longer affect the site.
   const settings = (() => {
-    const fallback = {
-      scene: 'aurora', accent: '#7deeff', theme: 'glass',
-      interval: 5, notifications: false,
-      density: 'comfortable', strength: 100, reducedMotion: false, sceneColor: '#258d91',
-      alerts: { updates: true, versions: true, detection: true, roblox: true },
-    };
+    const fallback = { interval: 5, notifications: false, alerts: { updates: true, versions: true, detection: true, roblox: true } };
     try {
       const saved = JSON.parse(localStorage.getItem('rcm.web') || '{}');
-      return { ...fallback, ...saved, alerts: { ...fallback.alerts, ...(saved.alerts || {}) } };
-    } catch (e) {
-      return fallback;
-    }
+      return { interval: INTERVALS.includes(saved.interval) ? saved.interval : fallback.interval,
+        notifications: saved.notifications === true,
+        alerts: { ...fallback.alerts, ...(saved.alerts || {}) } };
+    } catch (e) { return fallback; }
   })();
 
   const saveSettings = () => {
@@ -191,7 +166,7 @@
     document.documentElement.classList.remove('wheel-smoothing');
   }
   function smoothScrollFrame(time) {
-    if (settings.reducedMotion || motionPreference.matches || !finePointer.matches) {
+    if (motionPreference.matches || !finePointer.matches) {
       stopSmoothScroll(); return;
     }
     const limit = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
@@ -217,7 +192,7 @@
   }
   window.addEventListener('wheel', (event) => {
     if (!event.cancelable || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
-        !finePointer.matches || motionPreference.matches || settings.reducedMotion ||
+        !finePointer.matches || motionPreference.matches ||
         Math.abs(event.deltaX) > Math.abs(event.deltaY) || !event.deltaY ||
         nestedCanScroll(event.target, event.deltaY)) return;
     const limit = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
@@ -510,7 +485,6 @@
     $('#emptyTitle').textContent = 'Can’t reach the feed';
     $('#emptyBody').textContent = state.error;
 
-    document.documentElement.style.setProperty('--accent', settings.accent);
     // release the flash animation after one pass
     if (state.flash.size) {
       setTimeout(() => { state.flash.clear(); }, 1500);
@@ -624,77 +598,8 @@
     return li;
   }
 
-  // --------------------------------------------------------------- settings
-  function applySettings() {
-    document.documentElement.style.setProperty('--accent', settings.accent);
-    const scene = SCENES.find((s) => s.id === settings.scene) || SCENES[0];
-    const root = document.documentElement.style;
-    const customColour = /^#[0-9a-f]{6}$/i.test(settings.sceneColor || '') ? settings.sceneColor : '#258d91';
-    root.setProperty('--scene-a', settings.scene === 'custom-color' ? `color-mix(in srgb, ${customColour} 45%, #0a1211)` : scene.a);
-    root.setProperty('--scene-b', settings.scene === 'custom-color' ? `color-mix(in srgb, ${customColour} 27%, #11141e)` : scene.b);
-    root.setProperty('--strength', String(Math.max(20, Math.min(100, Number(settings.strength) || 100)) / 100));
-    let image = '';
-    try { image = localStorage.getItem('rcm.web.image') || ''; } catch (_) {}
-    // Only images we read from the local file picker are used as CSS URLs.
-    const validImage = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(image);
-    root.setProperty('--scene-image', settings.scene === 'custom' && validImage
-      ? `linear-gradient(rgba(5,12,11,.38), rgba(5,12,11,.6)), url("${image}")` : 'none');
-    document.documentElement.dataset.motion = settings.reducedMotion ? 'reduced' : 'normal';
-    document.body.dataset.theme = settings.theme;
-    document.documentElement.dataset.theme = settings.theme;
-    document.documentElement.dataset.density = settings.density || 'comfortable';
-    const meta = document.querySelector('meta[name=theme-color]');
-    if (meta) meta.setAttribute('content', '#0a0c0d');
-  }
-
+  // ---------------------------------------------------- monitoring settings
   function buildSettings() {
-    const scenes = $('#scenes');
-    scenes.textContent = '';
-    for (const s of SCENES) {
-      const b = el('button', 'swatch');
-      b.style.background = `linear-gradient(135deg, ${s.a}, ${s.b})`;
-      b.appendChild(el('span', '', s.label));
-      b.type = 'button';
-      b.addEventListener('click', () => {
-        settings.scene = s.id;
-        saveSettings();
-        applySettings();
-        syncSettings();
-      });
-      b.dataset.scene = s.id;
-      scenes.appendChild(b);
-    }
-    const custom = el('button', 'swatch', '');
-    custom.type = 'button';
-    custom.dataset.scene = 'custom';
-    custom.appendChild(el('span', '', 'Your image'));
-    custom.addEventListener('click', () => {
-      let image = '';
-      try { image = localStorage.getItem('rcm.web.image') || ''; } catch (_) {}
-      if (!image) { $('#imageInput').click(); return; }
-      settings.scene = 'custom'; saveSettings(); applySettings(); syncSettings();
-    });
-    scenes.appendChild(custom);
-
-    const accents = $('#accents');
-    accents.textContent = '';
-    for (const a of ACCENTS) {
-      const b = el('button');
-      b.type = 'button';
-      b.style.background = a;
-      b.style.color = a;
-      b.dataset.accent = a;
-      b.setAttribute('aria-label', 'Accent ' + a);
-      b.addEventListener('click', () => {
-        settings.accent = a;
-        saveSettings();
-        applySettings();
-        syncSettings();
-        render();
-      });
-      accents.appendChild(b);
-    }
-
     const intervals = $('#intervalSeg');
     intervals.textContent = '';
     for (const m of INTERVALS) {
@@ -710,15 +615,6 @@
       });
       intervals.appendChild(b);
     }
-
-    $('#themeSeg').addEventListener('click', (e) => {
-      const b = e.target.closest('button[data-theme]');
-      if (!b) return;
-      settings.theme = b.dataset.theme;
-      saveSettings();
-      applySettings();
-      syncSettings();
-    });
 
     const toggle = $('#notifToggle');
     toggle.checked = settings.notifications;
@@ -772,92 +668,12 @@
   }
 
   function syncSettings() {
-    for (const b of document.querySelectorAll('.swatch')) {
-      const on = b.dataset.scene === settings.scene;
+    for (const b of document.querySelectorAll('#intervalSeg button')) {
+      const on = +b.dataset.interval === settings.interval;
       b.classList.toggle('is-on', on);
       b.setAttribute('aria-pressed', String(on));
-      if (b.dataset.scene === 'custom') {
-        let image = '';
-        try { image = localStorage.getItem('rcm.web.image') || ''; } catch (_) {}
-        b.style.background = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(image)
-          ? `center / cover url("${image}")` : 'linear-gradient(135deg,#334b43,#151f1d)';
-        $('#removeImageBtn').hidden = !image;
-      }
     }
-    for (const b of document.querySelectorAll('#accents button')) {
-      b.classList.toggle('is-on', b.dataset.accent === settings.accent);
-      b.setAttribute('aria-pressed', String(b.dataset.accent === settings.accent));
-    }
-    for (const b of document.querySelectorAll('#themeSeg button')) {
-      b.classList.toggle('is-on', b.dataset.theme === settings.theme);
-      b.setAttribute('aria-pressed', String(b.dataset.theme === settings.theme));
-    }
-    for (const b of document.querySelectorAll('#intervalSeg button')) {
-      b.classList.toggle('is-on', +b.dataset.interval === settings.interval);
-    }
-    for (const b of document.querySelectorAll('#densitySeg button')) {
-      b.classList.toggle('is-on', b.dataset.density === (settings.density || 'comfortable'));
-      b.setAttribute('aria-pressed', String(b.dataset.density === (settings.density || 'comfortable')));
-    }
-    $('#customSceneColor').value = /^#[0-9a-f]{6}$/i.test(settings.sceneColor || '') ? settings.sceneColor : '#258d91';
-    $('#sceneStrength').value = settings.strength || 100;
-    $('#sceneStrengthValue').textContent = (settings.strength || 100) + '%';
-    $('#motionToggle').checked = !!settings.reducedMotion;
-    $('#customAccent').value = /^#[0-9a-f]{6}$/i.test(settings.accent) ? settings.accent : '#7deeff';
-    for (const b of document.querySelectorAll('[data-alert]')) {
-      b.checked = !!settings.alerts[b.dataset.alert];
-    }
-  }
-
-  $('#sceneStrength').addEventListener('input', (e) => {
-    settings.strength = Number(e.target.value); saveSettings(); applySettings(); syncSettings();
-  });
-  $('#customSceneColor').addEventListener('input', (e) => {
-    settings.sceneColor = e.target.value; settings.scene = 'custom-color';
-    saveSettings(); applySettings(); syncSettings();
-  });
-  $('#customAccent').addEventListener('input', (e) => {
-    settings.accent = e.target.value; saveSettings(); applySettings(); syncSettings();
-  });
-  $('#motionToggle').addEventListener('change', (e) => {
-    settings.reducedMotion = e.target.checked; if (settings.reducedMotion) stopSmoothScroll(); saveSettings(); applySettings();
-  });
-  $('#resetAppearance').addEventListener('click', () => {
-    Object.assign(settings, { scene: 'aurora', accent: '#7deeff', theme: 'glass',
-      density: 'comfortable', strength: 100, reducedMotion: false });
-    saveSettings(); applySettings(); syncSettings(); toast('Appearance reset');
-  });
-  $('#imageInput').addEventListener('change', (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 1024 * 1024) {
-      toast('Choose a PNG, JPG or WebP under 1 MB.'); e.target.value = ''; return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        localStorage.setItem('rcm.web.image', String(reader.result));
-        settings.scene = 'custom'; saveSettings(); applySettings(); syncSettings();
-        toast('Background saved in this browser');
-      } catch (_) { toast('Not enough browser storage to save this image.'); }
-      e.target.value = '';
-    };
-    reader.onerror = () => { toast('Could not read that image.'); e.target.value = ''; };
-    reader.readAsDataURL(file);
-  });
-  $('#removeImageBtn').addEventListener('click', () => {
-    try { localStorage.removeItem('rcm.web.image'); } catch (_) {}
-    if (settings.scene === 'custom') settings.scene = 'aurora';
-    saveSettings(); applySettings(); syncSettings(); toast('Custom image removed');
-  });
-
-  for (const b of document.querySelectorAll('#densitySeg button')) {
-    b.addEventListener('click', () => {
-      settings.density = b.dataset.density;
-      saveSettings();
-      applySettings();
-      syncSettings();
-    });
+    for (const b of document.querySelectorAll('[data-alert]')) b.checked = !!settings.alerts[b.dataset.alert];
   }
 
   for (const i of document.querySelectorAll('[data-alert]')) {
@@ -1000,7 +816,6 @@
   }
 
   // ------------------------------------------------------------------- start
-  applySettings();
   buildSettings();
   setupReveals();
   setupActiveSection();

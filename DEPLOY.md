@@ -100,7 +100,7 @@ your registrar pointing to `<username>.github.io`.
 
 - [ ] Open it on a phone — the live URL, not localhost.
 - [ ] Tap **Check now**; the hero counts and the Roblox strip should fill in.
-- [ ] Open settings, switch accent and scene, reload — choices should survive.
+- [ ] Open monitoring settings, adjust the check interval, reload — the choice should survive.
 - [ ] Turn notifications on and hit **Send a test notification**.
 - [ ] Check it on mobile data (not just wifi) — that is what catches a network problem.
 

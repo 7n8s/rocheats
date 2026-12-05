@@ -154,6 +154,31 @@
     update();
   }
 
+  // Reveal the fixed background wordmark through panels only while they
+  // overlap it. Fade surfaces, not the content inside, to keep text usable.
+  let scheduleBackgroundOverlap = () => {};
+  function setupBackgroundOverlap() {
+    const wordmark = $('.background-art span');
+    const selector = '.overview-signal, .signal-main, .hero-breakdown, .row, .shop-card, .faq-card, .faq-important';
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const label = wordmark.getBoundingClientRect();
+      const changes = [...document.querySelectorAll(selector)].map((node) => {
+        const r = node.getBoundingClientRect();
+        const overlaps = r.width > 0 && r.height > 0 && r.left < label.right && r.right > label.left && r.top < label.bottom && r.bottom > label.top;
+        return [node, overlaps];
+      });
+      changes.forEach(([node, overlaps]) => node.classList.toggle('over-wordmark', overlaps));
+    };
+    scheduleBackgroundOverlap = () => { if (!frame) frame = requestAnimationFrame(update); };
+    window.addEventListener('scroll', scheduleBackgroundOverlap, { passive: true });
+    window.addEventListener('resize', scheduleBackgroundOverlap, { passive: true });
+    window.addEventListener('load', scheduleBackgroundOverlap, { once: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleBackgroundOverlap);
+    scheduleBackgroundOverlap();
+  }
+
   // Wheel smoothing is used only for fine-pointer desktop input. Touch,
   // keyboard, zoom, modal scrolling and reduced-motion remain native.
   let scrollFrame = 0, scrollTarget = 0, scrollPosition = 0, scrollTime = 0;
@@ -478,6 +503,7 @@
         observeReveal(item, key, Math.min(i % 3, 2) * 45, rowRevealObserver);
       }
       requestAnimationFrame(() => document.querySelectorAll('.is-active-section').forEach(keepVisibleAtTop));
+      scheduleBackgroundOverlap();
     }
 
     $('#noResults').hidden = shown.length > 0 || (state.error && !live.length);
@@ -819,6 +845,7 @@
   buildSettings();
   setupReveals();
   setupActiveSection();
+  setupBackgroundOverlap();
   render();
   pollRoblox();
   pollFeed();

@@ -297,7 +297,7 @@
         at: parseWeaoDate(raw.updatedDate),
       };
       item.onLatest = !!item.rbx && !!state.roblox.upload && item.rbx === state.roblox.upload;
-      if (prev && (prev.updated !== item.updated || prev.detected !== item.detected)) state.flash.add(key);
+      if (prev && prev.updated !== item.updated) state.flash.add(key);
       // per-event alerts: only on a real transition, never on the first poll
       if (prev) {
         if (settings.alerts.updates && prev.updated !== item.updated) {
@@ -308,11 +308,7 @@
           notify(product.name + ' ' + item.version,
             'New version, previously ' + (prev.version || 'unknown') + '.');
         }
-        if (settings.alerts.detection && typeof prev.detected === 'boolean' &&
-            typeof item.detected === 'boolean' && prev.detected !== item.detected) {
-          notify(product.name + (item.detected ? ' reported detected' : ' detection flag cleared'),
-            item.detected ? 'WEAO reports it as detected.' : 'WEAO no longer reports detection; this is not a safety guarantee.');
-        }
+
       }
       state.items.set(key, item);
       seen.add(key);
@@ -422,10 +418,8 @@
     const items = PRODUCTS.map((p) => ({ product: p, item: state.items.get(p.key) }));
     const live = items.filter((x) => x.item && x.item.live);
     const up = live.filter((x) => x.item.updated).length;
-    const det = live.filter((x) => x.item.detected === true).length;
     const comparable = state.roblox.upload ? live.filter((x) => !!x.item.rbx) : [];
     const behind = comparable.filter((x) => x.item.rbx !== state.roblox.upload).length;
-    const detectionKnown = live.filter((x) => typeof x.item.detected === 'boolean').length;
 
     $('#headline').textContent = live.length ? `${up} of ${live.length} updated` : (state.checking ? 'Checking…' : 'No data yet');
     const percent = live.length ? Math.round(up * 100 / live.length) : 0;
@@ -447,11 +441,11 @@
     $('#heroFeed').classList.toggle('is-checking', !state.checkedAt && !state.demo && !state.error);
 
     const stats = $('#stats').children;
-    const figures = [[up, live.length], [live.length - up, live.length], [det, detectionKnown], [behind, comparable.length]];
+    const figures = [[up, live.length], [live.length - up, live.length], [behind, comparable.length]];
     figures.forEach(([n, total], i) => {
       stats[i].querySelector('b').textContent = total ? String(n) : '—';
       stats[i].querySelector('.stat-track i').style.width = total ? `${Math.round(n / total * 100)}%` : '0%';
-      stats[i].querySelector('.stat-foot').textContent = total ? `${n} of ${total} ${i === 3 ? 'comparable builds' : 'reported'}` : 'No comparable data';
+      stats[i].querySelector('.stat-foot').textContent = total ? `${n} of ${total} ${i === 2 ? 'comparable builds' : 'reported'}` : 'No comparable data';
     });
 
     paintMeta();
@@ -480,7 +474,7 @@
       !!state.error,
       [...state.flash],
       shown.map((x) => (x.item
-        ? [x.product.key, x.item.live, x.item.updated, x.item.detected, x.item.detectionReason, x.item.version, x.item.at, x.item.rbx]
+        ? [x.product.key, x.item.live, x.item.updated, x.item.version, x.item.at, x.item.rbx]
         : [x.product.key])),
     ]);
     if (sig !== lastRows) {
@@ -550,7 +544,7 @@
     tile.appendChild(img);
 
     // name + version
-    const mid = el('div');
+    const mid = el('div', 'card-copy');
     const nameLine = el('div', 'name-line');
     nameLine.appendChild(el('span', 'name', product.name));
     if (item && item.live && item.rbx && state.roblox.upload && item.rbx !== state.roblox.upload) {
@@ -593,26 +587,6 @@
       stateCell.classList.add(item.updated ? 'is-up' : 'is-down');
       stateCell.textContent = item.updated ? 'Updated' : 'Not updated';
       if (item.at) stateCell.appendChild(el('span', 'when', ago(item.at)));
-    }
-
-    // Detection is the feed's report, not an independent safety guarantee.
-    // Keep the warning at the lower-right corner of the status chip.
-    if (item && item.live && item.detected === true) {
-      const badge = el('button', 'det-badge');
-      badge.type = 'button';
-      const detail = `WEAO reports detected${item.detectionReason ? `: ${item.detectionReason}` : ''}${state.error ? ' (last successful check; feed offline)' : ''}`;
-      badge.setAttribute('aria-label', `${product.name}: ${detail}`);
-      badge.setAttribute('aria-expanded', 'false');
-      badge.addEventListener('click', () => {
-        const open = badge.classList.toggle('is-open');
-        badge.setAttribute('aria-expanded', String(open));
-      });
-      badge.addEventListener('blur', () => { badge.classList.remove('is-open'); badge.setAttribute('aria-expanded', 'false'); });
-      const tip = el('span', 'tip', detail);
-      tip.setAttribute('aria-hidden', 'true');
-      badge.appendChild(tip);
-      li.classList.add('has-badge');
-      stateCell.appendChild(badge);
     }
 
     const versionCell = el('div', 'table-version', item && item.live ? (item.version || '—') : (product.key === 'codex' ? 'Unverified' : '—'));

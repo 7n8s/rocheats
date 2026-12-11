@@ -579,12 +579,12 @@ main {
   background: var(--accent-soft);
 }
 
-/* Tracker Labels — Original table header */
+/* Tracker Labels — Original table header (4 labels align with row columns 3-6) */
 .tracker-labels {
   display: grid;
-  grid-template-columns: 32px 38px minmax(0, 1fr) 18% 20% 110px;
+  grid-template-columns: minmax(0, 1fr) 18% 20% 110px;
   gap: 14px;
-  padding: 12px 14px 12px 84px;
+  padding: 12px 14px 12px 84px; /* 32px + 38px + 14px gap = 84px */
   border-top: 1px solid var(--line);
   color: var(--text-faint);
   font-size: 8px;
@@ -1334,9 +1334,9 @@ html[data-accent="#10e890"] { --accent: #10e890; --accent-glow: rgba(16, 232, 14
   .signal-main { padding: 24px; border-right: 0; border-bottom: 1px solid var(--line); }
   .hero-breakdown { padding: 22px 24px; border-left: 0; border-top: 1px solid var(--line); }
   .products-section, .shop-section, .faq-section { margin-top: 70px; }
-  .tracker-labels { grid-template-columns: 32px 38px minmax(0, 1fr) 18% 100px; }
-  .tracker-labels span:nth-child(4), .tracker-labels span:nth-child(5), .table-build { display: none; }
-  .row { grid-template-columns: 28px 38px minmax(0, 1fr) 18% 100px; gap: 10px; }
+  .tracker-labels { grid-template-columns: minmax(0, 1fr) 20% 110px; padding-left: 74px; }
+  .tracker-labels span:nth-child(3), .table-build { display: none; }
+  .row { grid-template-columns: 26px 38px minmax(0, 1fr) 20% 110px; gap: 10px; }
   .faq-grid { grid-template-columns: 1fr; gap: 12px; }
   .shop-grid { grid-template-columns: 1fr; }
 }

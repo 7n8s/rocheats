@@ -46,8 +46,6 @@
 
   // ------------------------------------------------------------------ state
   const state = {
-    filter: 0,
-    search: '',
     items: new Map(),
     roblox: { version: '', upload: '', checkedAt: 0 },
     checking: false,
@@ -135,20 +133,16 @@
     observeReveal($('.signal-intro'), 'intro', 70, headerRevealObserver);
     [
       ['.hero', 'overview', 140], ['.list-heading', 'list-heading', 190],
-      ['.toolbar', 'filters', 240], ['.shop-heading', 'shop-heading', 0],
+      ['.shop-heading', 'shop-heading', 0],
       ['.shop-all', 'shop-all', 0], ['.shop-disclaimer', 'shop-note', 0],
       ['.faq-heading', 'faq-heading', 0], ['.faq-important', 'faq-important', 0],
       ['.foot', 'footer', 0], ['.monitor-side', 'monitor-side', 0],
     ].forEach(([selector, key, delay]) => observeReveal($(selector), key, delay));
     document.querySelectorAll('.stats li').forEach((stat, i) =>
       observeReveal(stat, `stat:${i}`, 180 + i * 60));
-    document.querySelectorAll('.chip').forEach((chip, i) =>
-      observeReveal(chip, `filter:${i}`, 90 + i * 60));
     document.querySelectorAll('.info-panel').forEach((panel, i) => observeReveal(panel, `info:${i}`, i * 80));
     document.querySelectorAll('.shop-card').forEach((card, i) =>
       observeReveal(card, `shop:${card.dataset.shop}`, i * 80));
-    document.querySelectorAll('.faq-card').forEach((card, i) =>
-      observeReveal(card, `faq:${i}`, (i % 2) * 75, rowRevealObserver));
   }
 
   // A widget can land in the observer's top margin after a scroll jump. It is
@@ -454,19 +448,11 @@
 
     renderShop();
 
-    // rows
-    const shown = items.filter((x) => {
-      if (state.search && !`${x.product.name} ${x.item?.version || ''}`.toLowerCase().includes(state.search)) return false;
-      if (!x.item) return state.filter === 0 || (state.filter === 1 && x.product.key === 'codex');
-      if (state.filter === 1) return (x.item.live && x.item.updated) || (x.product.key === 'codex' && !x.item.live);
-      if (state.filter === 2) return x.item.live && !x.item.updated;
-      return true;
-    });
-
-    $('#count').textContent = `${shown.length} of ${PRODUCTS.length} products`;
+    // All products remain visible; the directory has no filters.
+    const shown = items;
+    $('#count').textContent = `${PRODUCTS.length} products`;
 
     const sig = JSON.stringify([
-      state.filter, state.search,
       !!state.error,
       [...state.flash],
       shown.map((x) => (x.item
@@ -495,7 +481,6 @@
       requestAnimationFrame(() => document.querySelectorAll('.is-active-section').forEach(keepVisibleAtTop));
     }
 
-    $('#noResults').hidden = shown.length > 0 || (state.error && !live.length);
     $('#empty').hidden = !(state.error && !live.length);
     $('#emptyTitle').textContent = 'Can’t reach the feed';
     $('#emptyBody').textContent = state.error;
@@ -949,26 +934,6 @@
   // ------------------------------------------------------------------- wiring
   $('#checkBtn').addEventListener('click', () => pollFeed());
   $('#retryBtn').addEventListener('click', () => pollFeed());
-  for (const b of document.querySelectorAll('.chip')) {
-    b.addEventListener('click', () => {
-      state.filter = +b.dataset.filter;
-      for (const o of document.querySelectorAll('.chip')) {
-        const on = o === b;
-        o.classList.toggle('is-on', on);
-        o.setAttribute('aria-pressed', String(on));
-      }
-      render();
-    });
-  }
-
-  for (const input of document.querySelectorAll('.product-search')) {
-    input.addEventListener('input', () => {
-      state.search = input.value.trim().toLowerCase();
-      for (const other of document.querySelectorAll('.product-search')) if (other !== input) other.value = input.value;
-        render();
-    });
-  }
-
   // ------------------------------------------------------------------- start
   applySettings();
   buildSettings();

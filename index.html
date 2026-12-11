@@ -9,10 +9,9 @@
 <meta name="theme-color" content="#0b1111">
 <link rel="icon" href="assets/mark.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/mark.png">
-<link rel="stylesheet" href="workspace.css?v=14">
+<link rel="stylesheet" href="workspace.css?v=15">
 </head>
 <body>
-<div class="background-art" aria-hidden="true"><img src="assets/rocheats-background.png" alt=""><span>ROCHEATS MONITOR</span></div>
 <header class="titlebar"><div class="header-inner">
   <div class="brand"><img class="mark" src="assets/mark.png" alt="" width="38" height="38"><div><h1>RoCheats <span>Monitor</span></h1><p>STATUS CHECKER</p></div></div>
   <nav class="page-links" aria-label="On this page"><a href="#products">Product status</a><a href="#shop">Shop</a><a href="#faq">Help</a></nav>
@@ -37,10 +36,9 @@
   </div>
 </section>
 <section class="products-section" id="products" aria-label="Product tracker">
-  <div class="section-title list-heading"><div><p class="eyebrow">LIVE PRODUCT STATUS</p><h2>Executor directory<span>.</span></h2><p class="section-intro">Live versions and update status from WEAO.</p></div><span class="count" id="count">9 of 9 products</span></div>
-  <div class="toolbar"><label class="inline-search"><span aria-hidden="true">⌕</span><input type="search" class="product-search" placeholder="Search products or versions" aria-label="Search products or versions"></label><div class="chips" role="group" aria-label="Filter products"><button type="button" aria-pressed="true" class="chip is-on" data-filter="0">All</button><button type="button" aria-pressed="false" class="chip" data-filter="1">Updated</button><button type="button" aria-pressed="false" class="chip" data-filter="2">Not updated</button></div></div>
+  <div class="section-title list-heading"><div><p class="eyebrow">LIVE PRODUCT STATUS</p><h2>Executor directory<span>.</span></h2><p class="section-intro">Live versions and update status from WEAO.</p></div><span class="count" id="count">9 products</span></div>
   <div class="tracker-labels" aria-hidden="true"><span>PRODUCT</span><span>VERSION</span><span>ROBLOX BUILD</span><span>STATUS</span></div>
-  <ul class="rows" id="rows" aria-live="polite"></ul><p class="no-results" id="noResults" hidden>No products match your search and filters.</p>
+  <ul class="rows" id="rows" aria-live="polite"></ul>
   <div class="empty" id="empty" hidden><p><b id="emptyTitle">Can’t reach the feed</b></p><p id="emptyBody">Check your connection and try again.</p><div class="empty-actions"><button class="btn" id="retryBtn">Retry</button><a class="link" href="?demo=1">Preview with sample data</a></div></div>
   <p class="status-note">Status is reported by WEAO and is not a safety guarantee. Codex status is unverified.</p>
 </section>
@@ -57,14 +55,22 @@
   <section id="faq" class="faq-section" aria-labelledby="faq-title">
     <div class="faq-heading"><div><p class="eyebrow accent">SUPPORT</p><div class="faq-title-line"><img class="faq-logo" src="assets/mark.png" alt="" width="44" height="44"><h2 id="faq-title">Help & information<span class="accent">.</span></h2></div><p>Answers to common questions about orders and support.</p></div><span class="faq-index">03 / FAQ</span></div>
     <div class="faq-grid">
-      <article class="faq-card"><div class="faq-card-head"><h3 class="faq-question">How long does delivery take?</h3></div><ul><li>Card: Instant delivery.</li><li>Crypto: Usually instant, but may take 30–60 minutes to process.</li></ul></article>
-      <article class="faq-card"><div class="faq-card-head"><h3 class="faq-question">Haven’t received your license key?</h3></div><ul><li>Check your spam/junk folder.</li><li>Check your RoCheats dashboard.</li><li>If it hasn’t arrived within 15–30 minutes, open a support ticket.</li></ul></article>
-      <article class="faq-card"><div class="faq-card-head"><h3 class="faq-question">What payment methods are accepted?</h3></div><ul><li>Credit/debit cards.</li><li>Apple Pay and Google Pay.</li><li>Bitcoin, Litecoin, Ethereum, and other supported cryptocurrencies.</li></ul></article>
-      <article class="faq-card"><div class="faq-card-head"><h3 class="faq-question">Do you offer refunds?</h3></div><ul><li>All sales are generally final.</li><li>Refunds may be considered for verified technical issues that cannot be resolved within 7 business days.</li></ul></article>
-      <article class="faq-card"><div class="faq-card-head"><h3 class="faq-question">How do I download an executor?</h3></div><ul><li>Check RoCheats for download information for your executor.</li><li>You can also open a support ticket and have a staff member provide you with direct links.</li></ul></article>
-      <article class="faq-card"><div class="faq-card-head"><h3 class="faq-question">How long do unpaid orders last?</h3></div><ul><li>Unpaid orders are automatically canceled after 2 hours.</li><li>If you’ve paid but your order was canceled, contact support.</li></ul></article>
-      <article class="faq-card"><div class="faq-card-head"><h3 class="faq-question">Having technical issues?</h3></div><ul><li>Head over to our discord server to get technical support.</li><li>Describe the issue and include screenshots if possible.</li></ul></article>
-      <article class="faq-card"><div class="faq-card-head"><h3 class="faq-question">How do I contact support?</h3></div><ul><li>Head over to our discord server to open a support ticket.</li><li>A staff member will assist you as soon as possible.</li></ul></article>
+      <section class="faq-group" aria-labelledby="faq-group-0"><div class="faq-group-heading"><div><h3 id="faq-group-0">Delivery & payments</h3><p>Orders, delivery and how to pay.</p></div><span class="faq-group-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg></span></div>
+        <article class="faq-card"><div class="faq-card-head"><h4 class="faq-question">How long does delivery take?</h4></div><ul><li>Card: Instant delivery.</li><li>Crypto: Usually instant, but may take 30–60 minutes to process.</li></ul></article>
+        <article class="faq-card"><div class="faq-card-head"><h4 class="faq-question">What payment methods are accepted?</h4></div><ul><li>Credit/debit cards.</li><li>Apple Pay and Google Pay.</li><li>Bitcoin, Litecoin, Ethereum, and other supported cryptocurrencies.</li></ul></article>
+      </section>
+      <section class="faq-group" aria-labelledby="faq-group-1"><div class="faq-group-heading"><div><h3 id="faq-group-1">Orders & refunds</h3><p>Information about your purchase.</p></div><span class="faq-group-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M8 7V5a4 4 0 0 1 8 0v2M12 12v3"/></svg></span></div>
+        <article class="faq-card"><div class="faq-card-head"><h4 class="faq-question">Haven’t received your license key?</h4></div><ul><li>Check your spam/junk folder.</li><li>Check your RoCheats dashboard.</li><li>If it hasn’t arrived within 15–30 minutes, open a support ticket.</li></ul></article>
+        <article class="faq-card"><div class="faq-card-head"><h4 class="faq-question">Do you offer refunds?</h4></div><ul><li>All sales are generally final.</li><li>Refunds may be considered for verified technical issues that cannot be resolved within 7 business days.</li></ul></article>
+      </section>
+      <section class="faq-group" aria-labelledby="faq-group-2"><div class="faq-group-heading"><div><h3 id="faq-group-2">Downloads & unpaid orders</h3><p>Access and order timing.</p></div><span class="faq-group-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span></div>
+        <article class="faq-card"><div class="faq-card-head"><h4 class="faq-question">How do I download an executor?</h4></div><ul><li>Check RoCheats for download information for your executor.</li><li>You can also open a support ticket and have a staff member provide you with direct links.</li></ul></article>
+        <article class="faq-card"><div class="faq-card-head"><h4 class="faq-question">How long do unpaid orders last?</h4></div><ul><li>Unpaid orders are automatically canceled after 2 hours.</li><li>If you’ve paid but your order was canceled, contact support.</li></ul></article>
+      </section>
+      <section class="faq-group" aria-labelledby="faq-group-3"><div class="faq-group-heading"><div><h3 id="faq-group-3">Technical support</h3><p>Get help when you need it.</p></div><span class="faq-group-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 16 0v4a2 2 0 0 1-2 2h-2v-6h4M4 12h4v6H6a2 2 0 0 1-2-2v-4Zm14 6c0 2-2 3-6 3"/></svg></span></div>
+        <article class="faq-card"><div class="faq-card-head"><h4 class="faq-question">Having technical issues?</h4></div><ul><li>Head over to our discord server to get technical support.</li><li>Describe the issue and include screenshots if possible.</li></ul></article>
+        <article class="faq-card"><div class="faq-card-head"><h4 class="faq-question">How do I contact support?</h4></div><ul><li>Head over to our discord server to open a support ticket.</li><li>A staff member will assist you as soon as possible.</li></ul></article>
+      </section>
     </div>
     <p class="faq-important"><strong>IMPORTANT:</strong> Please check the available information and requirements for your executor before purchasing.</p>
   </section>
@@ -88,6 +94,6 @@
 <button class="settings-trigger" id="settingsBtn" aria-label="Open settings" aria-expanded="false" aria-controls="sheet"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 17h16M9 4v6M15 14v6"/></svg><span>Customize</span></button>
 <div class="maker-credit">MADE BY <strong>VOR</strong></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app.js?v=47"></script>
+<script src="app.js?v=48"></script>
 </body>
 </html>

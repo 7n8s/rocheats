@@ -883,13 +883,13 @@
   let explicitlyMuted = false;
   backgroundMusic.volume = 0.18;
   backgroundMusic.src = backgroundMusic.dataset.src;
-  // The local track is trimmed to start at 00:13, including on every loop.
+  // The local track is trimmed to start at 00:05, including on every loop.
   function syncMusicControl() {
     const playing = !backgroundMusic.paused && !backgroundMusic.ended;
     const silent = !playing || backgroundMusic.muted || backgroundMusic.volume === 0;
     musicControl.classList.toggle('is-muted', silent);
     musicControl.setAttribute('aria-pressed', String(!silent));
-    musicControl.setAttribute('aria-label', !playing ? 'Play background music: Whole Team Straight by ovine hall' : silent ? 'Unmute background music' : 'Mute background music');
+    musicControl.setAttribute('aria-label', !playing ? 'Play background music: sure gets old by glaive' : silent ? 'Unmute background music' : 'Mute background music');
     musicHint.textContent = autoplayBlocked && !playing ? 'TAP TO PLAY' : '';
     const percent = Math.round(backgroundMusic.volume * 100);
     musicVolume.value = percent;

@@ -431,20 +431,6 @@ main {
   margin-top: 24px;
 }
 
-.hero-release {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 14px;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--text-dim);
-  text-decoration: none;
-  transition: color var(--transition-fast);
-}
-.hero-release svg { color: var(--accent); flex: none; }
-.hero-release:hover { color: var(--accent); }
 
 .btn {
   display: inline-flex;

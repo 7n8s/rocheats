@@ -879,14 +879,12 @@
     toastTimer = setTimeout(() => t.classList.remove('is-open'), 3200);
   }
 
-  // Browsers can block audible autoplay until a gesture. Try on load, then
-  // retry on the first permitted interaction; always respect a listener mute.
+  // Music is opt-in: loading the page and unrelated interactions stay silent.
   const backgroundMusic = $('#backgroundMusic');
   const musicControl = $('#musicControl');
   const musicVolume = $('#musicVolume');
   const musicHint = $('#musicHint');
-  let autoplayBlocked = false, startingMusic = false;
-  let explicitlyMuted = false;
+  let playbackBlocked = false, startingMusic = false;
   backgroundMusic.volume = 0.18;
   backgroundMusic.src = backgroundMusic.dataset.src;
   // The local track is trimmed to start at 00:05, including on every loop.
@@ -896,7 +894,7 @@
     musicControl.classList.toggle('is-muted', silent);
     musicControl.setAttribute('aria-pressed', String(!silent));
     musicControl.setAttribute('aria-label', !playing ? 'Play background music: sure gets old by glaive' : silent ? 'Unmute background music' : 'Mute background music');
-    musicHint.textContent = autoplayBlocked && !playing ? 'TAP TO PLAY' : '';
+    musicHint.textContent = playbackBlocked && !playing ? 'TAP TO PLAY' : '';
     const percent = Math.round(backgroundMusic.volume * 100);
     musicVolume.value = percent;
     musicVolume.style.setProperty('--volume', `${silent ? 0 : percent}%`);
@@ -906,36 +904,26 @@
     startingMusic = true;
     try {
       await backgroundMusic.play();
-      autoplayBlocked = false;
-    } catch (_) { autoplayBlocked = true; }
+      playbackBlocked = false;
+    } catch (_) { playbackBlocked = true; }
     finally { startingMusic = false; syncMusicControl(); }
   }
-  backgroundMusic.addEventListener('play', () => { autoplayBlocked = false; syncMusicControl(); });
+  backgroundMusic.addEventListener('play', () => { playbackBlocked = false; syncMusicControl(); });
   backgroundMusic.addEventListener('pause', syncMusicControl);
   backgroundMusic.addEventListener('volumechange', syncMusicControl);
   musicControl.addEventListener('click', () => {
-    if (backgroundMusic.paused) { explicitlyMuted = false; backgroundMusic.muted = false; if (backgroundMusic.volume === 0) backgroundMusic.volume = 0.18; startMusic(); return; }
+    if (backgroundMusic.paused) { backgroundMusic.muted = false; if (backgroundMusic.volume === 0) backgroundMusic.volume = 0.18; startMusic(); return; }
     const silent = backgroundMusic.muted || backgroundMusic.volume === 0;
-    explicitlyMuted = !silent;
     if (silent && backgroundMusic.volume === 0) backgroundMusic.volume = 0.18;
     backgroundMusic.muted = !silent;
     syncMusicControl();
   });
   musicVolume.addEventListener('input', () => {
     backgroundMusic.volume = Number(musicVolume.value) / 100;
-    explicitlyMuted = backgroundMusic.volume === 0;
     backgroundMusic.muted = false;
     syncMusicControl();
-    if (backgroundMusic.paused && backgroundMusic.volume > 0) startMusic();
   });
-  function retryAutoplay(event) {
-    if (!autoplayBlocked || explicitlyMuted || event.target.closest?.('.music-control')) return;
-    startMusic();
-  }
-  document.addEventListener('pointerdown', retryAutoplay, true);
-  document.addEventListener('keydown', retryAutoplay, true);
   syncMusicControl();
-  startMusic();
 
   // ------------------------------------------------------------------- wiring
   $('#checkBtn').addEventListener('click', () => pollFeed());

@@ -11,6 +11,7 @@
     { key: 'volt', name: 'VOLT', hue: 250 },
     { key: 'wave', name: 'WAVE', hue: 206 },
     { key: 'potassium', name: 'POTASSIUM', hue: 258 },
+    { key: 'conduit', name: 'CONDUIT', hue: 37 },
     { key: 'isaeva', name: 'ISAEVA', hue: 230 },
     { key: 'matcha', name: 'MATCHA', hue: 214 },
     { key: 'serotonin', name: 'SEROTONIN', hue: 244 },
@@ -453,7 +454,7 @@
     $('#count').textContent = `${PRODUCTS.length} products`;
 
     const sig = JSON.stringify([
-      !!state.error,
+      !!state.error, !!state.checkedAt, state.checking, state.demo,
       [...state.flash],
       shown.map((x) => (x.item
         ? [x.product.key, x.item.live, x.item.updated, x.item.version, x.item.at, x.item.rbx]
@@ -510,7 +511,7 @@
     // tile
     const tile = el('div', 'tile');
     const img = el('img');
-    img.src = product.key === 'matcha' ? 'assets/logo-matcha-new.png' : `assets/logo-${product.key}.jpg`;
+    img.src = product.key === 'matcha' ? 'assets/logo-matcha-new.png' : product.key === 'conduit' ? 'assets/logo-conduit.png' : `assets/logo-${product.key}.jpg`;
     img.alt = '';
     img.loading = 'lazy';
     img.addEventListener('error', () => {
@@ -542,6 +543,9 @@
         lag.title = 'Behind the current Roblox build';
         sub.appendChild(lag);
       }
+    } else if (product.key === 'conduit') {
+      const note = state.demo ? 'Not in sample feed' : state.error ? 'WEAO feed unavailable' : state.checkedAt ? 'Not listed by WEAO' : 'Checking WEAO';
+      sub.appendChild(el('span', 'ver', note));
     } else if (product.key === 'codex') {
       // WEAO does not list Codex and codex.lol publishes no feed or API
       sub.appendChild(el('span', 'ver', 'Unverified · no public version feed'));
@@ -560,6 +564,8 @@
         stateCell.textContent = 'Updated';
         stateCell.classList.add('is-unverified');
         stateCell.appendChild(el('span', 'when', 'Unverified'));
+      } else if (product.key === 'conduit') {
+        stateCell.textContent = state.error ? 'Feed unavailable' : (!state.demo && !state.checkedAt ? 'Checking' : 'Not reported');
       } else {
         stateCell.textContent = item ? 'No live source' : '—';
       }

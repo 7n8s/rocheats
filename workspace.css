@@ -1610,3 +1610,12 @@ button, input, select, textarea { font-family: var(--ui); font-style: normal; }
   .product-live { display: block; }
   .product-live strong { display: block; margin-top: 7px; text-align: left; }
 }
+
+/* Real server icons and video thumbnails in executor details. */
+.product-resource.discord-resource{grid-template-columns:48px minmax(0,1fr) auto}
+.product-resource.guide-resource{grid-template-columns:112px minmax(0,1fr) auto}
+.resource-image{display:block;min-width:0;max-width:100%;background:#0c181a;border:1px solid var(--line);object-fit:cover}
+.discord-image{width:48px;height:48px;border-radius:13px}
+.guide-image{width:112px;aspect-ratio:16/9;border-radius:9px}
+.guide-resource.is-pending .guide-image{object-fit:contain;padding:10px;background:#0d191b}
+@media(max-width:400px){.product-resource{gap:10px;padding:12px}.product-resource.discord-resource{grid-template-columns:44px minmax(0,1fr) auto}.product-resource.guide-resource{grid-template-columns:92px minmax(0,1fr) auto}.discord-image{width:44px;height:44px}.guide-image{width:92px}.product-resource strong{font-size:11px}.product-resource small{font-size:9px}}

@@ -1542,3 +1542,24 @@ main{max-width:1320px}
 
 /* Four shop products, with the original responsive stacking. */
 @media(min-width:1101px){.shop-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Lighter italic typography throughout, with a locally hosted font. */
+@font-face {
+  font-family: "Inter Italic";
+  src: url("assets/inter-latin-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+}
+:root { --ui: "Inter Italic", system-ui, sans-serif; }
+body { font-family: var(--ui); font-style: italic; font-weight: 400; }
+button, input, select, textarea { font-family: var(--ui); font-style: italic; }
+.brand h1, .signal-intro h2, .signal-main h2,
+.section-title h2, .shop-heading h2, .faq-heading h2,
+.shop-copy h3, .faq-group-heading h3, .faq-question,
+.sheet-head h2, .section-heading h3 { font-weight: 550; letter-spacing: -.025em; }
+.name, .stats li b, .signal-number { font-weight: 550; }
+.page-links a, .btn, .shop-link, .shop-all, .state, .settings-trigger,
+.seg button, .switch b, .shop-status { font-weight: 500; }
+.eyebrow, .signal-eyebrow, .row::before, .brand p, .shop-number,
+.signal-label, .breakdown-head, .setting-label { font-weight: 550; }

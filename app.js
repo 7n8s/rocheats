@@ -7,17 +7,18 @@
   const WEAO = 'https://weao.xyz/api/status/exploits';
   const ROBLOX = 'https://clientsettingscdn.roblox.com/v2/client-version/WindowsPlayer';
 
+  const CHANNEL = 'https://www.youtube.com/@glaiveduh';
   const PRODUCTS = [
-    { key: 'volt', name: 'VOLT', hue: 250 },
-    { key: 'wave', name: 'WAVE', hue: 206 },
-    { key: 'potassium', name: 'POTASSIUM', hue: 258 },
-    { key: 'conduit', name: 'CONDUIT', hue: 37 },
-    { key: 'isaeva', name: 'ISAEVA', hue: 230 },
-    { key: 'matcha', name: 'MATCHA', hue: 214 },
-    { key: 'serotonin', name: 'SEROTONIN', hue: 244 },
-    { key: 'codex', name: 'CODEX', hue: 254 },
-    { key: 'lucid', name: 'LUCID', hue: 238 },
-    { key: 'axis', name: 'AXIS', hue: 210 },
+    { key: 'volt', name: 'VOLT', hue: 250, kind: 'Windows executor', description: 'A premium Windows script executor with a VS Code-style interface, multi-instance support and developer tools.', discord: 'https://discord.com/invite/voltbz', guide: ['Volt Tutorial', 'https://www.youtube.com/watch?v=4j69qrX77hM'] },
+    { key: 'wave', name: 'WAVE', hue: 206, kind: 'Windows executor', description: 'A premium Windows executor with broad script support, a decompiler and multi-instance tools.', discord: 'https://discord.gg/rARhPpN7fY', guide: ['Wave Tutorial', 'https://www.youtube.com/watch?v=Rn0HG1v9Bz0'] },
+    { key: 'potassium', name: 'POTASSIUM', hue: 258, kind: 'Windows executor', description: 'A lifetime Windows executor with a built-in editor, decompiler, script hubs and multi-instance support.', discord: 'https://discord.com/invite/potassium', guide: ['Potassium Guide', 'https://www.youtube.com/watch?v=ybFYHj_chcY'] },
+    { key: 'conduit', name: 'CONDUIT', hue: 37, kind: 'Scripting environment', description: 'An AI-assisted scripting workspace combining Lua editing, coding agents, repositories and Roblox client management.', discord: 'https://discord.gg/rocheats' },
+    { key: 'isaeva', name: 'ISAEVA', hue: 230, kind: 'Windows executor', description: 'A Windows script executor with a decompiler, multi-instance workflows, RakNet support and account tools.', discord: 'https://discord.gg/6xFWKd4Qcr' },
+    { key: 'matcha', name: 'MATCHA', hue: 214, kind: 'Windows external', description: 'A standalone Windows external focused on configurable visual, aiming and movement tools.', discord: 'https://discord.gg/VbJXKZmEw5', guide: ['Matcha Tutorial', 'https://www.youtube.com/watch?v=S1DoeHVBY-k'] },
+    { key: 'serotonin', name: 'SEROTONIN', hue: 244, kind: 'Windows external', description: 'A paid Windows external offering configurable visual awareness, aiming and movement features.', discord: 'https://discord.com/invite/serotonin' },
+    { key: 'codex', name: 'CODEX', hue: 254, kind: 'Cross-platform executor', description: 'A free script executor available across Windows and mobile platforms with an integrated script hub.', discord: 'https://discord.com/invite/codexlol' },
+    { key: 'lucid', name: 'LUCID', hue: 238, kind: 'Windows executor', description: 'A premium Windows executor with an editor, script hub, decompiler, account manager and multi-client execution.', discord: 'https://discord.gg/Jup2CS3nE8', guide: ['Lucid Tutorial', 'https://www.youtube.com/watch?v=FTNTq8vfWrM'] },
+    { key: 'axis', name: 'AXIS', hue: 210, kind: 'Windows external', description: 'A Windows external with configurable aiming, visual and movement tools plus cloud configuration support.', discord: 'https://discord.com/invite/universal' },
   ];
 
   // Two independent colours are rendered in both the preview and backdrop.
@@ -581,8 +582,54 @@
     const number = el('span', 'row-number', String(PRODUCTS.indexOf(product) + 1).padStart(2, '0'));
     number.setAttribute('aria-hidden', 'true');
     li.append(number, tile, mid, versionCell, buildCell, stateCell);
+    li.tabIndex = 0;
+    li.setAttribute('role', 'button');
+    li.setAttribute('aria-haspopup', 'dialog');
+    li.setAttribute('aria-label', `View ${product.name} information`);
+    li.dataset.product = product.key;
+    const open = () => openProduct(product, item);
+    li.addEventListener('click', open);
+    li.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); }
+    });
     return li;
   }
+
+  let productReturnFocus = null;
+  function productLogo(product) {
+    return product.key === 'matcha' ? 'assets/logo-matcha-new.png' : product.key === 'conduit' ? 'assets/logo-conduit.png' : `assets/logo-${product.key}.jpg`;
+  }
+  function openProduct(product, item) {
+    productReturnFocus = document.activeElement;
+    $('#productLogo').src = productLogo(product);
+    $('#productLogo').alt = `${product.name} logo`;
+    $('#productKind').textContent = product.kind;
+    $('#productTitle').textContent = product.name;
+    $('#productDescription').textContent = product.description;
+    const liveText = item && item.live ? `${item.updated ? 'Updated' : 'Not updated'} · ${item.version || 'version not reported'}` : product.key === 'codex' ? 'Status unverified — no public live feed' : product.key === 'conduit' ? 'Status not reported by WEAO' : 'No live status available';
+    $('#productLive').textContent = liveText;
+    $('#productDiscord').href = product.discord;
+    const guide = $('#productGuide');
+    guide.href = product.guide ? product.guide[1] : CHANNEL;
+    guide.querySelector('strong').textContent = product.guide ? product.guide[0] : `${product.name[0] + product.name.slice(1).toLowerCase()} tutorial`;
+    guide.querySelector('small').textContent = product.guide ? 'Watch on 7n8s YouTube' : 'Not published yet · browse 7n8s videos';
+    guide.classList.toggle('is-pending', !product.guide);
+    $('#productScrim').hidden = false;
+    $('#productDialog').hidden = false;
+    document.body.classList.add('product-open');
+    requestAnimationFrame(() => $('#productClose').focus());
+  }
+  function closeProduct() {
+    $('#productScrim').hidden = true;
+    $('#productDialog').hidden = true;
+    document.body.classList.remove('product-open');
+    if (productReturnFocus && productReturnFocus.isConnected) productReturnFocus.focus();
+  }
+  $('#productClose').addEventListener('click', closeProduct);
+  $('#productScrim').addEventListener('click', closeProduct);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !$('#productDialog').hidden) closeProduct();
+  });
 
   // --------------------------------------------------------------- settings
   function applySettings() {
